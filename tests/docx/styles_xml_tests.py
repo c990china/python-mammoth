@@ -113,6 +113,44 @@ def test_when_multiple_style_elements_have_same_style_id_then_only_first_element
     )
 
 
+def test_style_without_type_or_style_id_is_ignored():
+    element = xml_element("w:styles", {}, [
+        xml_element("w:style", {}, [
+            xml_element("w:name", {"w:val": "Normal"}, []),
+        ]),
+        _paragraph_style_element("Heading1", "Heading 1"),
+    ])
+    styles = read_styles_xml_element(element)
+    assert_equal(
+        "Heading 1",
+        styles.find_paragraph_style_by_id("Heading1").name
+    )
+
+
+def test_style_without_style_id_is_ignored():
+    element = xml_element("w:styles", {}, [
+        xml_element("w:style", {"w:type": "paragraph"}, [
+            xml_element("w:name", {"w:val": "Normal"}, []),
+        ]),
+    ])
+    styles = read_styles_xml_element(element)
+    assert_equal(None, styles.find_paragraph_style_by_id("Normal"))
+
+
+def test_style_without_type_is_paragraph_style():
+    # Per ECMA-376, a missing w:type defaults to "paragraph".
+    element = xml_element("w:styles", {}, [
+        xml_element("w:style", {"w:styleId": "Heading1"}, [
+            xml_element("w:name", {"w:val": "Heading 1"}, []),
+        ]),
+    ])
+    styles = read_styles_xml_element(element)
+    assert_equal(
+        "Heading 1",
+        styles.find_paragraph_style_by_id("Heading1").name
+    )
+
+
 def _paragraph_style_element(style_id, name):
     return _style_element("paragraph", style_id, name)
 
