@@ -60,7 +60,12 @@ def read_styles_xml_element(element):
     }
 
     for style_element in element.find_children("w:style"):
-        element_type = style_element.attributes["w:type"]
+        if "w:styleId" not in style_element.attributes:
+            # Without a style ID, nothing can reference this style,
+            # so ignore it rather than failing to read the document.
+            continue
+        # Per ECMA-376, a missing w:type defaults to "paragraph".
+        element_type = style_element.attributes.get("w:type", "paragraph")
         if element_type == "numbering":
             style = _read_numbering_style_element(style_element)
         else:
